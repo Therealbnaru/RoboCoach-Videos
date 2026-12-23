@@ -28,20 +28,16 @@ jobs:
           node-version: '24'
       - name: Prepare isolated replay database
         run: |
-          if git ls-remote --exit-code --heads origin replay-data; then
-            git fetch --depth=1 origin refs/heads/replay-data
-            git worktree add --detach daily-output FETCH_HEAD
-          else
-            git worktree add --detach daily-output HEAD
-            git -C daily-output switch --orphan replay-data
-          fi
+          git fetch --depth=1 origin refs/heads/replay-data
+          git worktree add --detach daily-output FETCH_HEAD
       - name: Test and refresh
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           TARGET_SKU: ${{ inputs.sku }}
           REPLAY_DIR: daily-output
+          REPLAY_JOB: daily
         run: |
-          node --test replay-daily/test.mjs
+          node --test replay-daily/test.mjs replay-daily/backlog.test.mjs
           node replay-daily/run.mjs
       - name: Publish changed records only
         working-directory: daily-output

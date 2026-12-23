@@ -1,3 +1,4 @@
+import {selectBacklog,book} from './backlog.mjs';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,7 +17,7 @@ function save(file,value){
  fs.renameSync(file+'.tmp',file);
 }
 export async function run({dir=process.env.REPLAY_DIR||'replay-daily/local',key=process.env.YOUTUBE_API_KEY,request=fetch,
- targets=[],now=Date.now(),config=json('replay-daily/config.json')}={}){
+ targets=[],backlog=false,managed=false,now=Date.now(),config=json('replay-daily/config.json')}={}){
  const api='https://robocoach-vex-events.bhuvannaru5.workers.dev/api/';
  const counts={vex:0,search:0,videos:0},limit={vex:80,search:12,videos:12};
  async function get(url,type='vex'){
@@ -68,9 +69,13 @@ export async function run({dir=process.env.REPLAY_DIR||'replay-daily/local',key=
   return createHash('sha256').update(JSON.stringify([subset(config.sources),subset(config.decisions),config.channels?.[sku],config.candidates?.[sku],index.events[sku]])).digest('hex');
  }
  const mode=key?'YouTube API':'Reviewed sources only';
- const selection=targets.length?targets:[...new Set([...changes,...seed,...recent.slice(0,5),...stale.slice(0,3),...recent,...stale].map(e=>e.sku))].slice(0,8);
+ const ledger=fs.existsSync(file('quota'))?json(file('quota')):null;
+ const selection=backlog?selectBacklog(calendar,state,index,config,sku=>json(file(sku)),now,ledger?.attempts):targets.length?targets:[...new Set([...changes,...seed,...recent.slice(0,5),...stale.slice(0,3),...recent,...stale].map(e=>e.sku))].slice(0,8);
  const errors=[],pending=[];
- if(!changes.length&&!targets.length&&state.daily?.day===today&&state.daily?.mode===mode)return {counts,state};
+ if(!backlog&&!changes.length&&!targets.length&&state.daily?.day===today&&state.daily?.mode===mode)return {counts,state};
+ if(backlog&&!key)throw Error('YouTube discovery requires repository secret');
+ if(backlog)console.log('Backlog selection',selection.join(', '));
+ if(managed&&key&&!book(dir,ledger,backlog?'backlog':'daily',selection))return {counts,state};
  let youtube=!!key;
  for(const [position,sku] of [...new Set(selection)].entries()){
   assert(skuPattern.test(sku),'Invalid SKU');
@@ -92,6 +97,10 @@ export async function run({dir=process.env.REPLAY_DIR||'replay-daily/local',key=
    }
    const old=fs.existsSync(file(sku))?json(file(sku)):undefined;
    if(!matches.length&&old?.rows&&Object.keys(old.rows).length)throw Error('Empty replacement');
+   if(old?.rows){
+    const idsNow=new Set(matches.map(m=>String(m.id)));
+    if(Object.keys(old.rows).some(id=>!idsNow.has(id)))throw Error('Missing existing match');
+   }
    const ids=new Set([...(config.candidates?.[sku]||[]).map(b=>b.id),...(index.events[sku]?.broadcasts||[]).map(b=>b.id),...Object.values(config.sources).filter(b=>b.sku===sku).map(b=>b.id),...Object.values(config.decisions).filter(b=>b.sku===sku&&b.id).map(b=>b.id)]);
    let metadata,discovery='No YouTube key. Check organizer links manually.';
    const suggestions=[];
@@ -143,7 +152,7 @@ export async function run({dir=process.env.REPLAY_DIR||'replay-daily/local',key=
    if(/HTTP 403|budget reached|HTTP 429/.test(reason))break;
   }
  }
- if(!targets.length)state.daily={day:today,calendarCandidates:calendar.length,mode};
+ if(!backlog&&!targets.length)state.daily={day:today,calendarCandidates:calendar.length,mode};
  if(errors.length){save(file('failures'),errors);throw Error('Incomplete refresh. Do not publish.')}
  for(const [dest,data] of pending)save(dest,data);
  save(file('catalog'),state);
@@ -154,5 +163,5 @@ export async function run({dir=process.env.REPLAY_DIR||'replay-daily/local',key=
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const targets=process.argv.slice(2);
  if(process.env.TARGET_SKU)targets.push(process.env.TARGET_SKU);
- await run({targets});
+ await run({targets,backlog:process.env.REPLAY_JOB==='backlog',managed:!!process.env.REPLAY_JOB});
 }

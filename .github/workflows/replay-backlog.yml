@@ -1,0 +1,43 @@
+name: Replay backlog
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/replay-backlog.yml']
+  schedule:
+    - cron: '47 12,16,20,0,4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: replay-data
+  cancel-in-progress: false
+jobs:
+  index:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Prepare isolated replay database
+        run: |
+          git fetch --depth=1 origin refs/heads/replay-data
+          git worktree add --detach daily-output FETCH_HEAD
+      - name: Test and refresh
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          REPLAY_DIR: daily-output
+          REPLAY_JOB: backlog
+        run: |
+          node --test replay-daily/test.mjs replay-daily/backlog.test.mjs
+          node replay-daily/run.mjs
+      - name: Publish changed records only
+        working-directory: daily-output
+        run: |
+          git add -- '*.json'
+          if ! git diff --cached --quiet; then
+            git -c user.name=RoboCoach -c user.email=github-actions[bot]@users.noreply.github.com commit -m "Refresh replay records"
+            git push origin HEAD:refs/heads/replay-data
+          fi
