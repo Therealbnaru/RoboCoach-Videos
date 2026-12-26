@@ -56,17 +56,21 @@ def blocked():
 def git(folder,*args):
     p = subprocess.run(["git","-C",str(folder),*args],capture_output=True,timeout=100)
     if p.returncode:
-        raise RuntimeError("git operation unavailable")
+        raise RuntimeError("git "+args[0]+" failed")
     return p.stdout.decode("utf8").strip()
 
 
 def refresh():
     if not (DB/".git").exists():
         git(DATA,"clone","--depth=1","-b","replay-data",REPO,str(DB))
-    git(DB,"fetch","--depth=1",REPO,"refs/heads/replay-data","refs/heads/main:refs/remotes/origin/agent-main")
-    git(DB,"switch","--detach","FETCH_HEAD")
+    # Shallow fetches cannot reliably check ancestry of an updated main.
+    # Read both snapshots without moving a persistent tracking branch.
+    git(DB,"fetch","--no-tags","--depth=1",REPO,"refs/heads/replay-data","refs/heads/main")
+    heads = (DB/".git"/"FETCH_HEAD").read_text(encoding="utf8").splitlines()
+    data, main = [line.split("\t")[0] for line in heads]
+    git(DB,"switch","--detach",data)
     # Never run fetched code. Read only the current review configuration.
-    config = json.loads(git(DB,"show","refs/remotes/origin/agent-main:replay-daily/config.json"))
+    config = json.loads(git(DB,"show",main+":replay-daily/config.json"))
     return config
 
 
