@@ -16,6 +16,27 @@ function save(file,value){
  fs.writeFileSync(file+'.tmp',data);
  fs.renameSync(file+'.tmp',file);
 }
+// A search reservation is unnecessary for already reviewed, unchanged proposals.
+export function applyCachedOCR(data, decisions){
+ let added=0;
+ for(const [id,row] of Object.entries(data.rows)){
+  const d=decisions[id], p=row.proposal;
+  if(!d||d.hold||d.sku!==data.sku||d.actual!==row.actual||!Number.isFinite(utc(row.actual)))continue;
+  if(row.clip||row.previous||row.confidence!=='review'||row.reason!=='Needs source and timing confirmation')continue;
+  if(!p||p.id!==d.id||p.at!==d.at||p.end!==d.end||!data.queue.includes(row.id))continue;
+  if(!data.sources?.[d.id]||row.candidates?.length!==1||row.candidates[0]!==d.id)continue;
+  if(!Number.isSafeInteger(p.at)||p.at<0||p.end-p.at!==140||new Set([...row.red,...row.blue]).size!==4)continue;
+  const label=/^Qualifier #(\d+)$/.exec(row.name);
+  if(!label||!d.evidence?.startsWith('Browser OCR: QUAL '+label[1]+', both alliances exact at '))continue;
+  row.clip={id:p.id,at:p.at,end:p.end};
+  delete row.proposal;
+  row.confidence='verified';
+  row.reason=d.evidence;
+  data.queue=data.queue.filter(x=>x!==row.id);
+  added++;
+ }
+ return added;
+}
 export async function run({dir=process.env.REPLAY_DIR||'replay-daily/local',key=process.env.YOUTUBE_API_KEY,request=fetch,
  targets=[],backlog=false,managed=false,now=Date.now(),config=json('replay-daily/config.json')}={}){
  const api='https://robocoach-vex-events.bhuvannaru5.workers.dev/api/';
@@ -75,7 +96,23 @@ export async function run({dir=process.env.REPLAY_DIR||'replay-daily/local',key=
  if(!backlog&&!changes.length&&!targets.length&&state.daily?.day===today&&state.daily?.mode===mode)return {counts,state};
  if(backlog&&!key)throw Error('YouTube discovery requires repository secret');
  if(backlog)console.log('Backlog selection',selection.join(', '));
- if(managed&&key&&!book(dir,ledger,backlog?'backlog':'daily',selection))return {counts,state};
+ if(managed&&key&&!book(dir,ledger,backlog?'backlog':'daily',selection)){
+  if(!backlog){
+   for(const sku of selection){
+    const entry=state.events[sku];
+    if(!skuPattern.test(sku)||!entry||!fs.existsSync(file(sku)))continue;
+    const data=json(file(sku));
+    if(data.sku!==sku||data.issue||!Array.isArray(data.queue))continue;
+    const added=applyCachedOCR(data,config.decisions);
+    if(!added)continue;
+    entry.review=data.queue.length;
+    save(file(sku),data);
+    console.log(sku,added,'verified OCR links applied without search');
+   }
+   save(file('catalog'),state);
+  }
+  return {counts,state};
+ }
  let youtube=!!key;
  for(const [position,sku] of [...new Set(selection)].entries()){
   assert(skuPattern.test(sku),'Invalid SKU');
