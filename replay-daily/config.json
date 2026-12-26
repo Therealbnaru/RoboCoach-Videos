@@ -69,6 +69,38 @@
       "at": 29347,
       "end": 29487,
       "evidence": "Coach confirmed six timing checks"
+    },
+    "153357585": {
+      "sku": "RE-V5RC-26-4961",
+      "actual": "2026-11-07T13:49:59-05:00",
+      "id": "gogNT8nHRmM",
+      "at": 9515,
+      "end": 9655,
+      "evidence": "Browser OCR: QUAL 8, both alliances exact at +12s and +22s, autonomous clock 0:12 to 0:02. Replay includes lead-in."
+    },
+    "153357623": {
+      "sku": "RE-V5RC-26-4961",
+      "actual": "2026-11-07T17:35:12-05:00",
+      "id": "gogNT8nHRmM",
+      "at": 23028,
+      "end": 23168,
+      "evidence": "Browser OCR: QUAL 46, both alliances exact at +12s and +22s, autonomous clock 0:12 to 0:02. Replay includes lead-in."
+    },
+    "153357627": {
+      "sku": "RE-V5RC-26-4961",
+      "actual": "2026-11-07T17:49:18-05:00",
+      "id": "gogNT8nHRmM",
+      "at": 23874,
+      "end": 24014,
+      "evidence": "Browser OCR: QUAL 50, both alliances exact at +12s and +22s, autonomous clock 0:13 to 0:03. Replay includes lead-in."
+    },
+    "153357631": {
+      "sku": "RE-V5RC-26-4961",
+      "actual": "2026-11-07T18:02:15-05:00",
+      "id": "gogNT8nHRmM",
+      "at": 24651,
+      "end": 24791,
+      "evidence": "Browser OCR: QUAL 54, both alliances exact at +12s and +22s, autonomous clock 0:13 to 0:03. Replay includes lead-in."
     }
   },
   "priority": [
