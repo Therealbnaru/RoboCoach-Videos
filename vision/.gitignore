@@ -1,0 +1,7 @@
+__pycache__/
+tessdata/
+*.jsonl
+*.mp4
+*.webm
+.venv/
+reports/

@@ -1,0 +1,56 @@
+name: Replay OCR
+on:
+  push:
+    branches: [main]
+    paths: ['vision/**', '.github/workflows/replay-ocr.yml']
+  workflow_dispatch:
+    inputs:
+      video:
+        description: Optional recording ID from the public ocr-inputs release
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_THREAD_LIMIT: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test pretrained OCR and review rules
+        run: |
+          python -m pip install --only-binary=:all: -r vision/requirements.txt
+          python vision/setup_ocr.py
+          python vision/test_scan.py
+      - name: Read replay catalog
+        uses: actions/checkout@v4
+        with:
+          ref: replay-data
+          path: database
+          persist-credentials: false
+      - name: Fetch one authorized public recording if selected
+        if: inputs.video != ''
+        env:
+          VIDEO: ${{ inputs.video }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$VIDEO" =~ ^[A-Za-z0-9_-]{11}$ ]] || exit 1
+          gh release download ocr-inputs --pattern="$VIDEO.mp4" --dir recordings
+      - name: Scan available matches and summarize coverage
+        env:
+          VIDEO: ${{ inputs.video }}
+        run: |
+          mkdir -p recordings
+          python vision/batch.py recordings database reports
+          cat reports/summary.json >> "$GITHUB_STEP_SUMMARY"
+          if [[ -n "$VIDEO" ]]; then
+            python -c "import json; assert json.load(open('reports/summary.json'))['scanned'] > 0, 'No eligible timestamps for recording'"
+            cat reports/*.jsonl

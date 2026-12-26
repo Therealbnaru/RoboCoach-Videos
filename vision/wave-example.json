@@ -1,0 +1,23 @@
+{
+  "sku": "RE-V5RC-26-5280",
+  "direct": {
+    "row": {
+      "id": 156406632,
+      "name": "R16 #2-1",
+      "division": 1,
+      "field": "Higgins",
+      "round": 6,
+      "actual": "2026-12-05T13:09:30-05:00",
+      "red": [
+        "2982Z",
+        "9039J"
+      ],
+      "blue": [
+        "2145V",
+        "4610W"
+      ]
+    },
+    "video": "4K5bARB8FCo",
+    "kickoff": 5
+  }
+}

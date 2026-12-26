@@ -4,6 +4,10 @@ Find a VEX V5 Robotics Competition match by team or event, watch the recording, 
 
 [Browse videos](https://therealbnaru.github.io/RoboCoach/?view=videos) · [Unverified previews](https://therealbnaru.github.io/RoboCoach/?view=videos&timing=Unverified) · [Review queue](https://therealbnaru.github.io/RoboCoach/replay-daily/review.html) · [Workflow runs](https://github.com/Therealbnaru/RoboCoach-Videos/actions) · [Replay database](https://github.com/Therealbnaru/RoboCoach-Videos/tree/replay-data)
 
+## Scoreboard OCR
+
+[Scan recordings with pretrained Tesseract and OpenCV](vision/README.md). The optional scanner checks labels, both alliances and the autonomous clock. Its reports are review evidence only. [Run OCR checks](https://github.com/Therealbnaru/RoboCoach-Videos/actions/workflows/replay-ocr.yml).
+
 ## Find a replay
 
 1. Open **Videos** and expand **Filters** on mobile. Search for a competition title, event code or team number.
