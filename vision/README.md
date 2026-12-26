@@ -40,6 +40,18 @@ python vision/scan.py ../WAVE_at_WPI_2026_R16-2.mp4 vision/wave-example.json --i
 
 The example uses the event roster for RE-V5RC-26-5280, match 156406632, R16 #2-1. On the original 153-second clip, seven matching frames indicated kickoff near 00:06. The recording is not included. This single test gives no accuracy guarantee for other feeds.
 
-## GitHub Actions
+## Automatic processing
 
-[Replay OCR](https://github.com/Therealbnaru/RoboCoach-Videos/actions/workflows/replay-ocr.yml) runs tests and an inventory when the scanner changes. For a manual scan, a maintainer can attach a permitted public video named VIDEO_ID.mp4 to a release tagged ocr-inputs and enter the ID under Actions → Replay OCR → Run workflow. Only use a recording matching the WAVE profile with eligible catalog proposals. A blank ID runs tests and inventory only. Reports and OCR text are visible in public job logs. Keep private recordings local. The runner has a 20-minute timeout. The workflow has read-only repository permissions and cannot approve or publish clips.
+[Replay OCR](https://github.com/Therealbnaru/RoboCoach-Videos/actions/workflows/replay-ocr.yml) runs after a successful **Daily replay index** or **Replay backlog** run on main. Scanner changes also trigger a test and pass. Choose **Run workflow** with a video ID to prioritize one candidate and retry a blocked source early. A blank ID selects the next eligible recording.
+
+Each pass reads the latest replay-data branch, selects one event recording and checks up to 12 proposed timestamps. An authorized public MP4 on the repository's `ocr-inputs` release takes priority. Name it with the YouTube ID plus .mp4. Only upload files you have permission to redistribute. Keep private recordings local.
+
+Otherwise the job tries a public video-only stream and samples short silent windows. It uses no login, cookies or API key. If public access is unavailable, it records the failure and defers that recording for 24 hours. A successful workflow can scan zero frames. Check **Check candidate footage** for the actual count.
+
+[OCR evidence](https://github.com/Therealbnaru/RoboCoach-Videos/blob/ocr-results/status.json) is keyed by event and video ID. Each entry describes the latest attempt. Rows from earlier passes can remain after a later failure. Compare each row with the current event before using it. The scanner skips unchanged results and rechecks changes to the roster, label, proposal, source asset, OCR profile or scanner. A separate job saves the report. Neither job updates match verification, the live player or manual corrections.
+
+- **ocr_supported** means multiple frames support the proposed identity and kickoff. Check the end manually.
+- **review** means frames were available but evidence was insufficient or contradictory. The WAVE profile may not fit that scoreboard.
+- **sign_in_required**, **media_unavailable**, **unsupported_media**, **media_request_failed**, **frame_fetch_failed**, **decode_failed** or **no_frames** indicate an input problem. These are not judgments about the match.
+
+The public workflow uses GitHub-hosted Linux runners, a 20-minute scan timeout and no stored video artifacts. It processes time-based proposals only. Full streams without timestamps still need a starting point.

@@ -6,7 +6,7 @@ Find a VEX V5 Robotics Competition match by team or event, watch the recording, 
 
 ## Scoreboard OCR
 
-[Scan recordings with pretrained Tesseract and OpenCV](vision/README.md). The optional scanner checks labels, both alliances and the autonomous clock. Its reports are review evidence only. [Run OCR checks](https://github.com/Therealbnaru/RoboCoach-Videos/actions/workflows/replay-ocr.yml).
+[Scan recordings with pretrained Tesseract and OpenCV](vision/README.md). After each successful discovery workflow, the scanner attempts one recording and checks labels, both alliances and the autonomous clock. [See evidence and blocked inputs](https://github.com/Therealbnaru/RoboCoach-Videos/blob/ocr-results/status.json). Its reports are review evidence only. [Run OCR checks](https://github.com/Therealbnaru/RoboCoach-Videos/actions/workflows/replay-ocr.yml).
 
 ## Find a replay
 

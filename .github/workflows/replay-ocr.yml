@@ -1,21 +1,30 @@
 name: Replay OCR
 on:
+  workflow_run:
+    workflows: ['Daily replay index', 'Replay backlog']
+    branches: [main]
+    types: [completed]
   push:
     branches: [main]
     paths: ['vision/**', '.github/workflows/replay-ocr.yml']
   workflow_dispatch:
     inputs:
       video:
-        description: Optional recording ID from the public ocr-inputs release
+        description: Optional recording ID to prioritize
         required: false
         type: string
 permissions:
   contents: read
+concurrency:
+  group: replay-ocr
+  cancel-in-progress: false
 jobs:
-  check:
-    if: github.event.repository.private == false && github.ref == 'refs/heads/main'
+  scan:
+    if: github.event.repository.private == false && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      patch: ${{ steps.read.outputs.patch }}
     env:
       OMP_THREAD_LIMIT: '1'
     steps:
@@ -25,33 +34,68 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Test pretrained OCR and review rules
+      - name: Test OCR and queue rules
         run: |
-          python -m pip install --only-binary=:all: -r vision/requirements.txt
+          python -m pip install --only-binary=:all: -r vision/requirements.txt yt-dlp==2026.12.12
           python vision/setup_ocr.py
-          python vision/test_scan.py
-      - name: Read replay catalog
-        uses: actions/checkout@v4
+          python -m unittest discover -s vision
+          if ! command -v ffmpeg; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+      - uses: actions/checkout@v4
         with:
           ref: replay-data
           path: database
           persist-credentials: false
-      - name: Fetch one authorized public recording if selected
-        if: inputs.video != ''
+      - name: Read previous outcomes and public recording inventory
         env:
-          VIDEO: ${{ inputs.video }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          [[ "$VIDEO" =~ ^[A-Za-z0-9_-]{11}$ ]] || exit 1
-          gh release download ocr-inputs --pattern="$VIDEO.mp4" --dir recordings
-      - name: Scan available matches and summarize coverage
+          if git ls-remote --exit-code origin refs/heads/ocr-results; then
+            git clone --depth 1 -b ocr-results "https://github.com/$GITHUB_REPOSITORY.git" state
+          else
+            test "$?" = 2
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '[.[] | select(.tag_name=="ocr-inputs" and .draft==false) | .assets[] | {name,id}]' > assets.json
+      - name: Check candidate footage
+        id: read
         env:
           VIDEO: ${{ inputs.video }}
+        run: python vision/auto.py
+  record:
+    needs: scan
+    if: needs.scan.outputs.patch != ''
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Store evidence only on ocr-results
+        env:
+          PATCH_JSON: ${{ needs.scan.outputs.patch }}
         run: |
-          mkdir -p recordings
-          python vision/batch.py recordings database reports
-          cat reports/summary.json >> "$GITHUB_STEP_SUMMARY"
-          if [[ -n "$VIDEO" ]]; then
-            python -c "import json; assert json.load(open('reports/summary.json'))['scanned'] > 0, 'No eligible timestamps for recording'"
-            cat reports/*.jsonl
+          if git ls-remote --exit-code origin refs/heads/ocr-results; then
+            git fetch --depth=1 origin refs/heads/ocr-results
+            git switch --detach FETCH_HEAD
+          else
+            test "$?" = 2
+            git switch --orphan ocr-results
           fi
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          patch=json.loads(os.environ["PATCH_JSON"])
+          name=patch.pop("name")
+          assert re.fullmatch(r"(RE-V5RC|VE-V5)-26-[0-9]{4,6}_[A-Za-z0-9_-]{11}", name)
+          dest=pathlib.Path("status.json")
+          state=json.loads(dest.read_text()) if dest.exists() else {}
+          old=state.get(name,{})
+          if old.get("source")==patch["source"]:
+              patch["rows"]={**old["rows"],**patch["rows"]}
+          state[name]=patch
+          dest.write_text(json.dumps(state,indent=2,sort_keys=True)+"\n")
+          PY
+          git add -- status.json
+          git -c user.name=RoboCoach -c user.email=github-actions[bot]@users.noreply.github.com commit -m "Record OCR evidence and availability"
+          git push origin HEAD:refs/heads/ocr-results

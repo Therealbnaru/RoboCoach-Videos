@@ -85,18 +85,18 @@ def decide(row, samples, predicted, duration):
     return result
 
 
-def scan(video, ocr, layout, row, predicted, duration):
+def scan(video, ocr, layout, row, predicted, duration, origin=0):
     samples = []
     for offset in range(-4, 21, 2):
         when = predicted + offset
         if not 0 <= when < duration:
             continue
-        if not video.set(cv2.CAP_PROP_POS_MSEC, when*1000):
+        if not video.set(cv2.CAP_PROP_POS_MSEC, (when-origin)*1000):
             continue
         ok, frame = video.read()
         if not ok:
             continue
-        actual = video.get(cv2.CAP_PROP_POS_MSEC)/1000
+        actual = video.get(cv2.CAP_PROP_POS_MSEC)/1000 + origin
         if abs(actual-when) <= 0.5:
             samples.append(observe(ocr, frame, layout, actual))
     return decide(row, samples, predicted, duration)
