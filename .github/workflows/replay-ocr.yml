@@ -54,3 +54,4 @@ jobs:
           if [[ -n "$VIDEO" ]]; then
             python -c "import json; assert json.load(open('reports/summary.json'))['scanned'] > 0, 'No eligible timestamps for recording'"
             cat reports/*.jsonl
+          fi
