@@ -6,6 +6,8 @@ Find a VEX V5 Robotics Competition match by team or event, watch the recording, 
 
 ## Scoreboard OCR
 
+[Windows background worker and controls](agent/README.md) — process accessible recordings on AC power and resume from local checkpoints.
+
 [Scan recordings with pretrained Tesseract and OpenCV](vision/README.md). After each successful discovery workflow, the scanner attempts one recording and checks labels, both alliances and the autonomous clock. [See evidence and blocked inputs](https://github.com/Therealbnaru/RoboCoach-Videos/blob/ocr-results/status.json). Its reports are review evidence only. [Run OCR checks](https://github.com/Therealbnaru/RoboCoach-Videos/actions/workflows/replay-ocr.yml).
 
 ## Find a replay
