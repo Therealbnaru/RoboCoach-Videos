@@ -37,6 +37,69 @@ export function applyCachedOCR(data, decisions){
  }
  return added;
 }
+// Derived links stay separate so future runs never mistake interpolation for verification.
+export function calibrate(event,config,flags={},direct={}){
+ const links={}, groups=new Map();
+ if(event.issue)return links;
+ for(const r of Object.values(event.rows)){
+  const t=Date.parse(r.actual);
+  if(!Number.isFinite(t)||!r.division||r.round!==2)continue;
+  const key=r.division;
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push({r,t});
+ }
+ for(const list of groups.values()){
+  let left=null,between=[],prev=null;
+  for(const {r,t} of list.sort((a,b)=>a.t-b.t)){
+   const n=Number(/^Qualifier #(\d+)$/.exec(r.name)?.[1]);
+   const c=r.confidence==='verified'?r.clip:r.proposal;
+   const b=event.sources?.[c?.id], d=config.decisions?.[r.id];
+   const start=Date.parse(b?.start), duration=Math.floor((Date.parse(b?.end)-start)/1000);
+   const base=Math.round((t-start)/1000)+(b?.offset||0)-5;
+   const valid=n&&b&&b.id===c.id&&Number.isInteger(base)&&Number.isFinite(duration)&&base>=0&&
+    !r.previous&&!r.hold&&!r.discovered?.some(id=>id!==c.id)&&!flags[r.id]&&!direct?.[r.id]&&!d?.hold&&r.field&&
+    r.red?.length===2&&r.blue?.length===2&&new Set([...r.red,...r.blue]).size===4&&
+    c.at===base&&c.end===base+140&&c.end<=duration;
+   if(!valid){left=null;between=[];prev=null;continue}
+   if(prev&&(n!==prev.n+1||t-prev.t<120000||t-prev.t>600000||c.id!==prev.id)){left=null;between=[]}
+   prev={n,t,id:c.id};
+   if(r.confidence==='review'&&!r.clip&&!d&&r.reason==='Needs source and timing confirmation'&&
+      r.candidates?.length===1&&r.candidates[0]===c.id&&event.queue.includes(r.id)){
+    if(left)between.push({r,t,base});
+    continue;
+   }
+   const m=/^Browser OCR: QUAL (\d+), both alliances exact at (\+?\d+)s and (\+?\d+)s, autonomous clock 0:(\d\d) to 0:(\d\d)\./.exec(d?.evidence);
+   if(!m||r.confidence!=='verified'||d.sku!==event.sku||d.actual!==r.actual||d.id!==c.id||
+      d.at!==base||d.end!==c.end||Number(m[1])!==n||r.reason!==d.evidence){
+    left=null;between=[];continue;
+   }
+   const rel=s=>Number(s)-(s.startsWith('+')?0:base);
+   const first=rel(m[2]),second=rel(m[3]),a=Number(m[4]),z=Number(m[5]);
+   const shift=first+a-20;
+   if(a>15||z<1||a-z<5||second-first!==a-z||shift< -5||shift>10){left=null;between=[];continue}
+   if(left&&t-left.t<=2700000&&Math.abs(shift-left.shift)<=3){
+    for(const x of between){
+     const correction=Math.round(left.shift+(shift-left.shift)*(x.t-left.t)/(t-left.t));
+     const at=x.base+correction;
+     if(at>=0&&at+140<=duration)links[x.r.id]={id:c.id,at,end:at+140,anchors:[left.id,r.id],
+      correction,reason:'Interpolated between verified Q'+left.n+' and Q'+n+' (timing adjustment '+correction+'s).'};
+    }
+   }
+   left={t,shift,n,id:r.id};between=[];
+  }
+ }
+ return links;
+}
+
+function setCalibration(data,entry,config,flags,index){
+ const links=calibrate(data,config,flags,index.matches);
+ const count=Object.keys(links).length;
+ if(count)data.calibrations=links;
+ else delete data.calibrations;
+ if(count)entry.calibrated=count;
+ else delete entry.calibrated;
+}
+
 export async function run({dir=process.env.REPLAY_DIR||'replay-daily/local',key=process.env.YOUTUBE_API_KEY,request=fetch,
  targets=[],backlog=false,managed=false,now=Date.now(),config=json('replay-daily/config.json')}={}){
  const api='https://robocoach-vex-events.bhuvannaru5.workers.dev/api/';
@@ -93,6 +156,19 @@ export async function run({dir=process.env.REPLAY_DIR||'replay-daily/local',key=
  const ledger=fs.existsSync(file('quota'))?json(file('quota')):null;
  const selection=backlog?selectBacklog(calendar,state,index,config,sku=>json(file(sku)),now,ledger?.attempts):targets.length?targets:[...new Set([...changes,...seed,...recent.slice(0,5),...stale.slice(0,3),...recent,...stale].map(e=>e.sku))].slice(0,8);
  const errors=[],pending=[];
+ // Refresh derived timing from cached evidence even on search-free days.
+ if(!backlog){
+  let dirty=false;
+  for(const [sku,entry] of Object.entries(state.events)){
+   if(!skuPattern.test(sku)||!fs.existsSync(file(sku))||(!entry.calibrated&&!Object.values(config.decisions||{}).some(d=>d.sku===sku)))continue;
+   const data=json(file(sku));
+   if(!data.rows||data.sku!==sku||!Array.isArray(data.queue))continue;
+   const before=JSON.stringify(data.calibrations);
+   setCalibration(data,entry,config,flags,index);
+   if(before!==JSON.stringify(data.calibrations)){save(file(sku),data);dirty=true}
+  }
+  if(dirty)save(file('catalog'),state);
+ }
  if(!backlog&&!changes.length&&!targets.length&&state.daily?.day===today&&state.daily?.mode===mode)return {counts,state};
  if(backlog&&!key)throw Error('YouTube discovery requires repository secret');
  if(backlog)console.log('Backlog selection',selection.join(', '));
@@ -106,6 +182,7 @@ export async function run({dir=process.env.REPLAY_DIR||'replay-daily/local',key=
     const added=applyCachedOCR(data,config.decisions);
     if(!added)continue;
     entry.review=data.queue.length;
+    setCalibration(data,entry,config,flags,index);
     save(file(sku),data);
     console.log(sku,added,'verified OCR links applied without search');
    }
@@ -180,6 +257,7 @@ export async function run({dir=process.env.REPLAY_DIR||'replay-daily/local',key=
    data.checked=today;
    if(!matches.length)data.issue='No non-practice matches returned';
    const entry={config:signature(sku),name:e.name,checked:today,total:matches.length,review:data.queue.length,issue:data.issue,suggestions:suggestions.length};
+   setCalibration(data,entry,config,flags,index);
    pending.push([file(sku),data]);
    state.events[sku]=entry;
    console.log(sku,entry.total,'starts/rows,',entry.review,'to review,',suggestions.length,'candidate feeds');
