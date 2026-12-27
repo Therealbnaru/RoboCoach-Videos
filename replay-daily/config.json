@@ -213,6 +213,222 @@
       "at": 23246,
       "end": 23386,
       "evidence": "Browser OCR: QUAL 47, both alliances exact at 23258s and 23263s, autonomous clock 0:13 to 0:08. Replay includes lead-in."
+    },
+    "152689260": {
+      "sku": "RE-V5RC-26-4212",
+      "actual": "2026-10-31T12:23:22-04:00",
+      "id": "aPlgfR1hr7M",
+      "at": 516,
+      "end": 656,
+      "evidence": "Browser OCR: QUAL 3, both alliances exact at 538s and 543s, autonomous clock 0:08 to 0:03. Replay includes lead-in."
+    },
+    "152689261": {
+      "sku": "RE-V5RC-26-4212",
+      "actual": "2026-10-31T12:27:47-04:00",
+      "id": "aPlgfR1hr7M",
+      "at": 781,
+      "end": 921,
+      "evidence": "Browser OCR: QUAL 4, both alliances exact at 799s and 807s, autonomous clock 0:12 to 0:04. Replay includes lead-in."
+    },
+    "150742913": {
+      "sku": "RE-V5RC-26-4215",
+      "actual": "2026-09-26T12:55:55-04:00",
+      "id": "_ocdVAisggw",
+      "at": 316,
+      "end": 456,
+      "evidence": "Browser OCR: QUAL 5, both alliances exact at 334s and 342s, autonomous clock 0:12 to 0:04. Replay includes lead-in."
+    },
+    "150742914": {
+      "sku": "RE-V5RC-26-4215",
+      "actual": "2026-09-26T13:02:06-04:00",
+      "id": "_ocdVAisggw",
+      "at": 687,
+      "end": 827,
+      "evidence": "Browser OCR: QUAL 6, both alliances exact at 705s and 713s, autonomous clock 0:12 to 0:04. Replay includes lead-in."
+    },
+    "152690175": {
+      "sku": "RE-V5RC-26-4234",
+      "actual": "2026-10-31T09:33:13-04:00",
+      "id": "3XiT_3haGR4",
+      "at": 446,
+      "end": 586,
+      "evidence": "Browser OCR: QUAL 1, both alliances exact at 467s and 472s, autonomous clock 0:09 to 0:04. Replay includes lead-in."
+    },
+    "152690176": {
+      "sku": "RE-V5RC-26-4234",
+      "actual": "2026-10-31T09:38:33-04:00",
+      "id": "3XiT_3haGR4",
+      "at": 766,
+      "end": 906,
+      "evidence": "Browser OCR: QUAL 2, both alliances exact at 784s and 792s, autonomous clock 0:12 to 0:04. Replay includes lead-in."
+    },
+    "152690180": {
+      "sku": "RE-V5RC-26-4234",
+      "actual": "2026-10-31T10:09:21-04:00",
+      "id": "3XiT_3haGR4",
+      "at": 2614,
+      "end": 2754,
+      "evidence": "Browser OCR: QUAL 6, both alliances exact at 2632s and 2640s, autonomous clock 0:12 to 0:04. Replay includes lead-in."
+    },
+    "152690185": {
+      "sku": "RE-V5RC-26-4234",
+      "actual": "2026-10-31T10:33:31-04:00",
+      "id": "3XiT_3haGR4",
+      "at": 4064,
+      "end": 4204,
+      "evidence": "Browser OCR: QUAL 11, both alliances exact at 4082s and 4090s, autonomous clock 0:12 to 0:04. Replay includes lead-in."
+    },
+    "152690188": {
+      "sku": "RE-V5RC-26-4234",
+      "actual": "2026-10-31T10:46:57-04:00",
+      "id": "3XiT_3haGR4",
+      "at": 4870,
+      "end": 5010,
+      "evidence": "Browser OCR: QUAL 14, both alliances exact at 4891s and 4898s, autonomous clock 0:09 to 0:02. Replay includes lead-in."
+    },
+    "152690189": {
+      "sku": "RE-V5RC-26-4234",
+      "actual": "2026-10-31T10:51:53-04:00",
+      "id": "3XiT_3haGR4",
+      "at": 5166,
+      "end": 5306,
+      "evidence": "Browser OCR: QUAL 15, both alliances exact at 5187s and 5194s, autonomous clock 0:09 to 0:02. Replay includes lead-in."
+    },
+    "152690195": {
+      "sku": "RE-V5RC-26-4234",
+      "actual": "2026-10-31T11:30:51-04:00",
+      "id": "3XiT_3haGR4",
+      "at": 7504,
+      "end": 7644,
+      "evidence": "Browser OCR: QUAL 21, both alliances exact at 7525s and 7532s, autonomous clock 0:09 to 0:02. Replay includes lead-in."
+    },
+    "152690197": {
+      "sku": "RE-V5RC-26-4234",
+      "actual": "2026-10-31T11:45:28-04:00",
+      "id": "3XiT_3haGR4",
+      "at": 8381,
+      "end": 8521,
+      "evidence": "Browser OCR: QUAL 23, both alliances exact at 8402s and 8409s, autonomous clock 0:09 to 0:02. Replay includes lead-in."
+    },
+    "152690200": {
+      "sku": "RE-V5RC-26-4234",
+      "actual": "2026-10-31T12:37:43-04:00",
+      "id": "3XiT_3haGR4",
+      "at": 11516,
+      "end": 11656,
+      "evidence": "Browser OCR: QUAL 26, both alliances exact at 11537s and 11542s, autonomous clock 0:09 to 0:04. Replay includes lead-in."
+    },
+    "152690213": {
+      "sku": "RE-V5RC-26-4234",
+      "actual": "2026-10-31T13:31:02-04:00",
+      "id": "3XiT_3haGR4",
+      "at": 14715,
+      "end": 14855,
+      "evidence": "Browser OCR: QUAL 39, both alliances exact at 14736s and 14741s, autonomous clock 0:09 to 0:04. Replay includes lead-in."
+    },
+    "152690219": {
+      "sku": "RE-V5RC-26-4234",
+      "actual": "2026-10-31T14:07:29-04:00",
+      "id": "3XiT_3haGR4",
+      "at": 16902,
+      "end": 17042,
+      "evidence": "Browser OCR: QUAL 45, both alliances exact at 16923s and 16928s, autonomous clock 0:09 to 0:04. Replay includes lead-in."
+    },
+    "152690224": {
+      "sku": "RE-V5RC-26-4234",
+      "actual": "2026-10-31T14:33:11-04:00",
+      "id": "3XiT_3haGR4",
+      "at": 18444,
+      "end": 18584,
+      "evidence": "Browser OCR: QUAL 50, both alliances exact at 18462s and 18470s, autonomous clock 0:12 to 0:04. Replay includes lead-in."
+    },
+    "152690230": {
+      "sku": "RE-V5RC-26-4234",
+      "actual": "2026-10-31T15:15:41-04:00",
+      "id": "3XiT_3haGR4",
+      "at": 20994,
+      "end": 21134,
+      "evidence": "Browser OCR: QUAL 56, both alliances exact at 21012s and 21020s, autonomous clock 0:12 to 0:04. Replay includes lead-in."
+    },
+    "152690239": {
+      "sku": "RE-V5RC-26-4234",
+      "actual": "2026-10-31T15:51:25-04:00",
+      "id": "3XiT_3haGR4",
+      "at": 23138,
+      "end": 23278,
+      "evidence": "Browser OCR: QUAL 65, both alliances exact at 23159s and 23164s, autonomous clock 0:09 to 0:04. Replay includes lead-in."
+    },
+    "152690248": {
+      "sku": "RE-V5RC-26-4234",
+      "actual": "2026-10-31T16:28:33-04:00",
+      "id": "3XiT_3haGR4",
+      "at": 25366,
+      "end": 25506,
+      "evidence": "Browser OCR: QUAL 74, both alliances exact at 25387s and 25392s, autonomous clock 0:09 to 0:04. Replay includes lead-in."
+    },
+    "151481246": {
+      "sku": "RE-V5RC-26-4307",
+      "actual": "2026-10-17T13:26:53-04:00",
+      "id": "-yOh4af5Bv4",
+      "at": 2073,
+      "end": 2213,
+      "evidence": "Browser OCR: QUAL 5, both alliances exact at 2091s and 2098s, autonomous clock 0:11 to 0:04. Replay includes lead-in."
+    },
+    "151481248": {
+      "sku": "RE-V5RC-26-4307",
+      "actual": "2026-10-17T13:39:33-04:00",
+      "id": "-yOh4af5Bv4",
+      "at": 2833,
+      "end": 2973,
+      "evidence": "Browser OCR: QUAL 7, both alliances exact at 2851s and 2859s, autonomous clock 0:12 to 0:04. Replay includes lead-in."
+    },
+    "151481252": {
+      "sku": "RE-V5RC-26-4307",
+      "actual": "2026-10-17T14:04:15-04:00",
+      "id": "-yOh4af5Bv4",
+      "at": 4315,
+      "end": 4455,
+      "evidence": "Browser OCR: QUAL 11, both alliances exact at 4333s and 4340s, autonomous clock 0:11 to 0:04. Replay includes lead-in."
+    },
+    "151481253": {
+      "sku": "RE-V5RC-26-4307",
+      "actual": "2026-10-17T14:11:28-04:00",
+      "id": "-yOh4af5Bv4",
+      "at": 4748,
+      "end": 4888,
+      "evidence": "Browser OCR: QUAL 12, both alliances exact at 4766s and 4775s, autonomous clock 0:11 to 0:02. Replay includes lead-in."
+    },
+    "151481260": {
+      "sku": "RE-V5RC-26-4307",
+      "actual": "2026-10-17T14:47:40-04:00",
+      "id": "-yOh4af5Bv4",
+      "at": 6920,
+      "end": 7060,
+      "evidence": "Browser OCR: QUAL 19, both alliances exact at 6938s and 6945s, autonomous clock 0:11 to 0:04. Replay includes lead-in."
+    },
+    "151481264": {
+      "sku": "RE-V5RC-26-4307",
+      "actual": "2026-10-17T15:56:12-04:00",
+      "id": "-yOh4af5Bv4",
+      "at": 11032,
+      "end": 11172,
+      "evidence": "Browser OCR: QUAL 23, both alliances exact at 11050s and 11057s, autonomous clock 0:11 to 0:04. Replay includes lead-in."
+    },
+    "151481273": {
+      "sku": "RE-V5RC-26-4307",
+      "actual": "2026-10-17T16:43:32-04:00",
+      "id": "-yOh4af5Bv4",
+      "at": 13872,
+      "end": 14012,
+      "evidence": "Browser OCR: QUAL 32, both alliances exact at 13890s and 13897s, autonomous clock 0:11 to 0:04. Replay includes lead-in."
+    },
+    "151429679": {
+      "sku": "RE-V5RC-26-4576",
+      "actual": "2026-10-17T11:05:30-04:00",
+      "id": "4WHf-g-Qtcc",
+      "at": 2556,
+      "end": 2696,
+      "evidence": "Browser OCR: QUAL 5, both alliances exact at 2574s and 2580s, autonomous clock 0:10 to 0:04. Replay includes lead-in."
     }
   },
   "priority": [
