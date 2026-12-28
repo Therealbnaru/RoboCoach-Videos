@@ -4,6 +4,7 @@ import {execFileSync} from 'node:child_process';
 import {completed} from './core.mjs';
 
 export function selectBacklog(calendar,state,index,config,readEvent,now,attempts={}){
+ const priority=new Map((config.priority||[]).map((sku,i)=>[sku,i]));
  const known=new Set([...Object.keys(index.events),...Object.keys(config.candidates||{}),...(config.priority||[]),...Object.values(config.sources).map(s=>s.sku)]);
  const rank=e=>{
   const row=state.events[e.sku];
@@ -18,7 +19,7 @@ export function selectBacklog(calendar,state,index,config,readEvent,now,attempts
   (!e.end||!e.divisions?.length||completed(e,now))&&
   (!attempts[e.sku]||now-attempts[e.sku]>=86400000))
  .map(e=>({...e,rank:rank(e)})).filter(e=>e.rank<99)
- .sort((a,b)=>a.rank-b.rank||a.date.localeCompare(b.date)||a.sku.localeCompare(b.sku))
+ .sort((a,b)=>a.rank-b.rank||(priority.get(a.sku)??Infinity)-(priority.get(b.sku)??Infinity)||a.date.localeCompare(b.date)||a.sku.localeCompare(b.sku))
  .slice(0,6).map(e=>e.sku);
 }
 export function reserve(previous,kind,selection,now){
