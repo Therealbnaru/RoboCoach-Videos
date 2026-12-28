@@ -146,7 +146,11 @@ export async function run({dir=process.env.REPLAY_DIR||'replay-daily/local',key=
  const recent=due.filter(e=>!state.events[e.sku]).sort((a,b)=>b.date.localeCompare(a.date));
  const stale=due.filter(e=>state.events[e.sku]).sort((a,b)=>state.events[a.sku].checked.localeCompare(state.events[b.sku].checked));
  
- const seed=calendar.filter(e=>!state.events[e.sku]&&(config.priority?.includes(e.sku)||Object.values(config.sources).some(s=>s.sku===e.sku)));
+ const priorityOrder=new Map((config.priority||[]).map((sku,i)=>[sku,i]));
+ const seed=calendar.filter(e=>!state.events[e.sku]&&(priorityOrder.has(e.sku)||Object.values(config.sources).some(s=>s.sku===e.sku)))
+  .sort((a,b)=>(priorityOrder.get(a.sku)??Infinity)-(priorityOrder.get(b.sku)??Infinity));
+ const priorityVersion=createHash('sha256').update(JSON.stringify(config.priority||[])).digest('hex');
+ const newPriority=seed.some(e=>priorityOrder.has(e.sku))&&state.daily?.priorityVersion!==priorityVersion;
  const changes=calendar.filter(e=>state.events[e.sku]&&state.events[e.sku].config!==signature(e.sku));
  function signature(sku){
   const subset=records=>Object.entries(records).filter(([,r])=>r.sku===sku);
@@ -154,7 +158,7 @@ export async function run({dir=process.env.REPLAY_DIR||'replay-daily/local',key=
  }
  const mode=key?'YouTube API':'Reviewed sources only';
  const ledger=fs.existsSync(file('quota'))?json(file('quota')):null;
- const selection=backlog?selectBacklog(calendar,state,index,config,sku=>json(file(sku)),now,ledger?.attempts):targets.length?targets:[...new Set([...changes,...seed,...recent.slice(0,5),...stale.slice(0,3),...recent,...stale].map(e=>e.sku))].slice(0,8);
+ const selection=backlog?selectBacklog(calendar,state,index,config,sku=>json(file(sku)),now,ledger?.attempts):targets.length?targets:[...new Set([...changes,...seed,...recent.slice(0,5),...stale.slice(0,3),...recent,...stale].map(e=>e.sku))].slice(0,newPriority?4:8);
  const errors=[],pending=[];
  // Refresh derived timing from cached evidence even on search-free days.
  if(!backlog){
@@ -169,7 +173,7 @@ export async function run({dir=process.env.REPLAY_DIR||'replay-daily/local',key=
   }
   if(dirty)save(file('catalog'),state);
  }
- if(!backlog&&!changes.length&&!targets.length&&state.daily?.day===today&&state.daily?.mode===mode)return {counts,state};
+ if(!backlog&&!newPriority&&!changes.length&&!targets.length&&state.daily?.day===today&&state.daily?.mode===mode)return {counts,state};
  if(backlog&&!key)throw Error('YouTube discovery requires repository secret');
  if(backlog)console.log('Backlog selection',selection.join(', '));
  if(managed&&key&&!book(dir,ledger,backlog?'backlog':'daily',selection)){
@@ -267,7 +271,7 @@ export async function run({dir=process.env.REPLAY_DIR||'replay-daily/local',key=
    if(/HTTP 403|budget reached|HTTP 429/.test(reason))break;
   }
  }
- if(!backlog&&!targets.length)state.daily={day:today,calendarCandidates:calendar.length,mode};
+ if(!backlog&&!targets.length)state.daily={day:today,priorityVersion,calendarCandidates:calendar.length,mode};
  if(errors.length){save(file('failures'),errors);throw Error('Incomplete refresh. Do not publish.')}
  for(const [dest,data] of pending)save(dest,data);
  save(file('catalog'),state);
